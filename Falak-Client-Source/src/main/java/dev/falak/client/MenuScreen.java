@@ -28,7 +28,7 @@ public class MenuScreen extends Screen {
         toggle("Toggle Sprint", "toggle_sprint", left, top + 48);
         toggle("Custom Main Menu", "custom_menu", right, top + 48);
         toggle("Spotify Display", "spotify_hud", left, top + 72);
-        button("Mini Spotify", right, top + 72, 150, Spotify::openMini);
+        button("Spotify", right, top + 72, 150, () -> minecraft.setScreen(new SpotifyScreen(this)));
 
         button("\u23EE Previous", left, top + 112, 100, () -> Spotify.send(Spotify.Action.PREVIOUS));
         button("Play / Pause", left + 105, top + 112, 100, () -> Spotify.send(Spotify.Action.PLAY_PAUSE));

@@ -25,7 +25,7 @@ public final class Spotify {
 
     public static void start() {
         WORKER.scheduleWithFixedDelay(() -> {
-            if (Config.on("spotify_hud")) refresh();
+            refresh();
         }, 1, 5, TimeUnit.SECONDS);
     }
 
@@ -62,17 +62,6 @@ public final class Spotify {
             if (OS.contains("win")) run("rundll32", "url.dll,FileProtocolHandler", "spotify:");
             else if (OS.contains("mac")) run("open", "spotify:");
             else run("xdg-open", "spotify:");
-        });
-    }
-
-    /** Opens the Spotify website in a small browser window with no tabs or address bar. */
-    public static void openMini() {
-        WORKER.execute(() -> {
-            String app = "--app=https://open.spotify.com";
-            String size = "--window-size=420,700";
-            if (OS.contains("win")) run("cmd", "/c", "start", "", "msedge", app, size);
-            else if (OS.contains("mac")) run("open", "-na", "Google Chrome", "--args", app, size);
-            else run("sh", "-c", "google-chrome " + app + " " + size + " >/dev/null 2>&1 &");
         });
     }
 
