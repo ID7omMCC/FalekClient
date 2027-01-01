@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "falak",
+  "version": "1.0.0",
+  "name": "Falak Client",
+  "description": "Right Shift menu, Spotify controls, FPS booster and the Falak Night texture pack.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.falak.client.FalakClient"] },
+  "icon": "icon.png",
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
