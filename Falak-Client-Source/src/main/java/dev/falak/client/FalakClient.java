@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
@@ -11,6 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -40,6 +42,12 @@ public class FalakClient implements ClientModInitializer {
                         Component.literal("Falak Night"),
                         ResourcePackActivationType.DEFAULT_ENABLED));
 
+        KeyMapping emoteKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.falak.emotes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, menuKey.getCategory()));
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new CosmeticLayer(avatar));
+        });
+
         HudElementRegistry.addLast(id("hud"), Hud::render);
         Spotify.start();
 
@@ -56,6 +64,10 @@ public class FalakClient implements ClientModInitializer {
             }
             if (client.player != null) nightVision(client.player);
             Cosmetics.tick(client);
+            while (emoteKey.consumeClick()) {
+                if (client.screen == null) client.setScreen(new EmoteScreen(null));
+            }
+            Emotes.tick(client);
         });
     }
 

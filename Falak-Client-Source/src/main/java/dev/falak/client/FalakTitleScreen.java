@@ -7,16 +7,29 @@ import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** Replaces the vanilla main menu. */
 public class FalakTitleScreen extends Screen {
+    private Doll doll;
+
     public FalakTitleScreen() {
         super(Component.literal("Falak Client"));
     }
 
     @Override
     protected void init() {
+        if (doll == null) doll = new Doll();
+        int dollX = Math.max(48, (width / 2 - 100) / 2);
+        float scale = Math.min(3.0F, height / 80.0F);
+        doll.place(dollX, height / 2 + 5, scale, width);
+        int under = (int) (height / 2 + 5 + 19 * scale) + 6;
+        addRenderableWidget(Button.builder(Component.literal("Cosmetics"),
+                b -> minecraft.setScreen(new CosmeticsScreen(this))).bounds(dollX - 40, under, 80, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Emotes"),
+                b -> minecraft.setScreen(new EmoteScreen(this))).bounds(dollX - 40, under + 23, 80, 20).build());
+
         int y = height / 2 - 30;
         button("Singleplayer", y, () -> minecraft.setScreen(new SelectWorldScreen(this)));
         button("Multiplayer", y + 24, () -> minecraft.setScreen(new JoinMultiplayerScreen(this)));
@@ -44,6 +57,19 @@ public class FalakTitleScreen extends Screen {
         g.pose().popMatrix();
         g.drawCenteredString(font, "1.21.11  |  press Right Shift for the menu",
                 width / 2, height / 2 - 46, 0xFFFFE9A8);
+        doll.render(g, mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (super.mouseClicked(event, doubleClick)) return true;
+        return event.button() == 0 && doll.grab(event.x(), event.y());
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        doll.release();
+        return super.mouseReleased(event);
     }
 
     @Override
