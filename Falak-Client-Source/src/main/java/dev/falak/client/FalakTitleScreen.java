@@ -23,7 +23,7 @@ public class FalakTitleScreen extends Screen {
         if (doll == null) doll = new Doll();
         int dollX = Math.max(48, (width / 2 - 100) / 2);
         float scale = Math.min(3.0F, height / 80.0F);
-        doll.place(dollX, height / 2 + 5, scale, width);
+        doll.place(dollX, height / 2 + 5, scale, width, height);
         int under = (int) (height / 2 + 5 + 19 * scale) + 6;
         addRenderableWidget(Button.builder(Component.literal("Cosmetics"),
                 b -> minecraft.setScreen(new CosmeticsScreen(this))).bounds(dollX - 40, under, 80, 20).build());

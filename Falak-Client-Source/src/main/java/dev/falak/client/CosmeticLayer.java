@@ -30,10 +30,11 @@ public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         for (Models.Cosmetic cosmetic : Models.ALL) {
             if (!Config.on(cosmetic.key())) continue;
             pose.pushPose();
+            getParentModel().root().translateAndRotate(pose); // jumps and spins
             // follow the head or body, including while crouching and emoting
             if (cosmetic.onHead()) getParentModel().head.translateAndRotate(pose);
             else getParentModel().body.translateAndRotate(pose);
-            var boxes = Models.boxes(cosmetic.key(), time);
+            var boxes = Models.boxes(cosmetic.key(), time, Emotes.current() != Emotes.Emote.NONE);
             collector.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(WHITE), (matrix, buffer) -> {
                 for (Models.Box box : boxes) draw(matrix, buffer, box, box.glow() ? 15728880 : light);
             });

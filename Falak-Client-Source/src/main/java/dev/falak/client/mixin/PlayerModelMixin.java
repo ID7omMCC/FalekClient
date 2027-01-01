@@ -1,5 +1,6 @@
 package dev.falak.client.mixin;
 
+import dev.falak.client.EmoteAnim;
 import dev.falak.client.Emotes;
 import dev.falak.client.Models;
 import net.minecraft.client.Minecraft;
@@ -19,14 +20,21 @@ public class PlayerModelMixin {
         if (Emotes.current() == Emotes.Emote.NONE || mc.player == null || state.id != mc.player.getId()) return;
 
         PlayerModel model = (PlayerModel) (Object) this;
-        Emotes.Pose p = Emotes.pose(Models.time());
+        EmoteAnim.Pose p = Emotes.pose(Models.time());
         model.head.xRot = p.headX;
+        model.head.yRot = p.headY;
         model.head.zRot = p.headZ;
         model.rightArm.xRot = p.rightArmX;
         model.rightArm.zRot = p.rightArmZ;
         model.leftArm.xRot = p.leftArmX;
         model.leftArm.zRot = p.leftArmZ;
         model.rightLeg.xRot = p.rightLegX;
+        model.rightLeg.zRot = p.rightLegZ;
         model.leftLeg.xRot = p.leftLegX;
+        model.leftLeg.zRot = p.leftLegZ;
+        // the whole body: jump, spin and lean (y points down in model space)
+        model.root().y -= p.lift;
+        model.root().yRot = p.spin;
+        model.root().zRot = p.lean;
     }
 }

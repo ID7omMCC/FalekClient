@@ -18,10 +18,10 @@ public class EmoteScreen extends Screen {
     @Override
     protected void init() {
         if (doll == null) doll = new Doll();
-        doll.place(width / 2 - 80, height / 2 + 10, Math.min(3.5F, height / 75.0F), width);
+        doll.place(width / 2 - 80, height / 2 + 10, Math.min(3.5F, height / 75.0F), width, height);
 
         int x = width / 2 + 10;
-        int y = height / 2 - 60;
+        int y = height / 2 - 68;
         for (Emotes.Emote emote : Emotes.Emote.values()) {
             String name = emote == Emotes.Emote.NONE ? "Stop"
                     : emote.name().charAt(0) + emote.name().substring(1).toLowerCase(java.util.Locale.ROOT);
@@ -30,7 +30,7 @@ public class EmoteScreen extends Screen {
                 // in a world, close the menu so you can watch yourself
                 if (minecraft.player != null && emote != Emotes.Emote.NONE) minecraft.setScreen(null);
             }).bounds(x, y, 120, 20).build());
-            y += 23;
+            y += 22;
         }
         addRenderableWidget(Button.builder(Component.literal("Back"), b -> onClose())
                 .bounds(x, y + 4, 120, 20).build());

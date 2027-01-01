@@ -19,7 +19,7 @@ public class CosmeticsScreen extends Screen {
     @Override
     protected void init() {
         if (doll == null) doll = new Doll();
-        doll.place(width / 2 - 120, height / 2 + 10, Math.min(3.5F, height / 75.0F), width);
+        doll.place(width / 2 - 120, height / 2 + 10, Math.min(3.5F, height / 75.0F), width, height);
 
         int left = width / 2 - 55;
         int top = height / 2 - 60;
