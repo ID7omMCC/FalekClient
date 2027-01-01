@@ -10,8 +10,11 @@ import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import org.lwjgl.glfw.GLFW;
 
 public class FalakClient implements ClientModInitializer {
@@ -51,6 +54,19 @@ public class FalakClient implements ClientModInitializer {
             if (Config.on("toggle_sprint") && client.player != null && client.screen == null) {
                 client.options.keySprint.setDown(true);
             }
+            if (client.player != null) nightVision(client.player);
         });
+    }
+
+    /** Client-side night vision. A real potion effect is never touched. */
+    private static void nightVision(LocalPlayer player) {
+        MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
+        if (Config.on("night_vision")) {
+            if (current == null) {
+                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 0, false, false, false));
+            }
+        } else if (current != null && current.isInfiniteDuration() && !current.isVisible()) {
+            player.removeEffect(MobEffects.NIGHT_VISION);
+        }
     }
 }

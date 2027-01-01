@@ -28,7 +28,8 @@ public final class Config {
     }
 
     public static boolean on(String key) {
-        boolean fallback = key.equals("custom_menu") || key.equals("fps_hud") || key.equals("spotify_hud");
+        boolean fallback = key.equals("custom_menu") || key.equals("fps_hud") || key.equals("spotify_hud")
+                || key.equals("custom_sky");
         return Boolean.parseBoolean(VALUES.getProperty(key, String.valueOf(fallback)));
     }
 

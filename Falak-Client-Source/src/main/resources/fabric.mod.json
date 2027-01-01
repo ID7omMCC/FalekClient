@@ -7,6 +7,7 @@
   "environment": "client",
   "entrypoints": { "client": ["dev.falak.client.FalakClient"] },
   "icon": "icon.png",
+  "mixins": ["falak.mixins.json"],
   "depends": {
     "fabricloader": ">=0.18.1",
     "minecraft": "1.21.11",

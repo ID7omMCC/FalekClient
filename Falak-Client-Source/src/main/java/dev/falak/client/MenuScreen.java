@@ -30,11 +30,10 @@ public class MenuScreen extends Screen {
         toggle("Spotify Display", "spotify_hud", left, top + 72);
         button("Spotify", right, top + 72, 150, () -> minecraft.setScreen(new SpotifyScreen(this)));
 
-        button("\u23EE Previous", left, top + 112, 100, () -> Spotify.send(Spotify.Action.PREVIOUS));
-        button("Play / Pause", left + 105, top + 112, 100, () -> Spotify.send(Spotify.Action.PLAY_PAUSE));
-        button("Next \u23ED", left + 210, top + 112, 100, () -> Spotify.send(Spotify.Action.NEXT));
+        toggle("Night Vision", "night_vision", left, top + 96);
+        toggle("Custom Sky", "custom_sky", right, top + 96);
 
-        button("Done", width / 2 - 75, top + 150, 150, this::onClose);
+        button("Done", width / 2 - 75, top + 132, 150, this::onClose);
     }
 
     private void button(String label, int x, int y, int w, Runnable action) {

@@ -1,3 +1,7 @@
+import java.awt.image.BufferedImage
+import java.util.zip.ZipFile
+import javax.imageio.ImageIO
+
 plugins {
     id 'fabric-loom' version '1.14-SNAPSHOT'
 }
@@ -15,4 +19,96 @@ dependencies {
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
+}
+
+// ---- Falak block textures ----
+// Recolours every block texture from your own copy of Minecraft while building.
+// Hand-drawn textures in src/main/resources always win over these.
+//RECOLOR-START
+def recolorBlocks = { File jar, File outDir ->
+    def palette = [[14, 8, 34], [58, 38, 110], [122, 98, 190], [196, 170, 240], [255, 244, 214]]
+    def tinted = ~/.*(grass|leaves|water|fern|vine|lily_pad|stem|sugar_cane|redstone_dust|leaf_litter|bush).*/
+    def prefix = 'assets/minecraft/textures/block/'
+    int count = 0
+    new ZipFile(jar).withCloseable { zip ->
+        zip.entries().each { entry ->
+            def name = entry.name
+            if (!name.startsWith(prefix) || !(name.endsWith('.png') || name.endsWith('.png.mcmeta'))) return
+            def target = new File(outDir, name)
+            target.parentFile.mkdirs()
+            if (name.endsWith('.mcmeta')) {
+                target.bytes = zip.getInputStream(entry).bytes
+                return
+            }
+            BufferedImage src = ImageIO.read(zip.getInputStream(entry))
+            // grey images are read sample by sample so Java does not brighten them
+            boolean greyModel = src.colorModel.colorSpace.numComponents == 1
+            def out = new BufferedImage(src.width, src.height, BufferedImage.TYPE_INT_ARGB)
+            boolean grey = true
+            for (int x = 0; x < src.width; x++) {
+                for (int y = 0; y < src.height; y++) {
+                    int argb = src.getRGB(x, y)
+                    int a = (argb >>> 24) & 255
+                    int r = (argb >> 16) & 255, g = (argb >> 8) & 255, b = argb & 255
+                    if (greyModel && !src.colorModel.hasAlpha() || greyModel && src.raster.numBands == 2) {
+                        r = g = b = src.raster.getSample(x, y, 0)
+                    }
+                    if (a > 0 && (Math.abs(r - g) > 8 || Math.abs(g - b) > 8)) grey = false
+                    out.setRGB(x, y, (a << 24) | (r << 16) | (g << 8) | b)
+                }
+            }
+            def file = name.substring(prefix.length())
+            // leave grey textures the game tints (grass, leaves, water) alone
+            if (!(grey && tinted.matcher(file).matches())) {
+                for (int x = 0; x < out.width; x++) {
+                    for (int y = 0; y < out.height; y++) {
+                        int argb = out.getRGB(x, y)
+                        int[] rgb = [(argb >> 16) & 255, (argb >> 8) & 255, argb & 255]
+                        double light = (0.3 * rgb[0] + 0.59 * rgb[1] + 0.11 * rgb[2]) / 255.0
+                        double pos = light * (palette.size() - 1)
+                        int i = Math.min((int) pos, palette.size() - 2)
+                        double t = pos - i
+                        int result = argb & 0xFF000000
+                        for (int c = 0; c < 3; c++) {
+                            double violet = palette[i][c] * (1 - t) + palette[i + 1][c] * t
+                            // keep some of the old colour so ores and wood types stay different
+                            int value = (int) Math.round(rgb[c] * 0.4 + violet * 0.6)
+                            result |= value << (16 - 8 * c)
+                        }
+                        out.setRGB(x, y, result)
+                    }
+                }
+            }
+            ImageIO.write(out, 'png', target)
+            count++
+        }
+    }
+    return count
+}
+//RECOLOR-END
+
+def generatedPack = layout.buildDirectory.dir('generated/falak')
+
+tasks.register('falakTextures') {
+    outputs.dir(generatedPack)
+    doLast {
+        def jar = new File(gradle.gradleUserHomeDir, 'caches/fabric-loom/1.21.11/minecraft-client.jar')
+        if (!jar.exists()) {
+            jar = sourceSets.main.compileClasspath.find { candidate ->
+                candidate.name.endsWith('.jar') && new ZipFile(candidate).withCloseable {
+                    it.getEntry('assets/minecraft/textures/block/stone.png') != null
+                }
+            }
+        }
+        if (jar == null) throw new GradleException('Falak: could not find the Minecraft textures')
+        def out = new File(generatedPack.get().asFile, 'resourcepacks/falak_night')
+        int count = recolorBlocks(jar, out)
+        logger.lifecycle("Falak: recoloured ${count} block textures")
+    }
+}
+
+tasks.named('processResources') {
+    dependsOn 'falakTextures'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(generatedPack)
 }
