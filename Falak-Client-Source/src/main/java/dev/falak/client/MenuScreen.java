@@ -33,7 +33,8 @@ public class MenuScreen extends Screen {
         toggle("Night Vision", "night_vision", left, top + 96);
         toggle("Custom Sky", "custom_sky", right, top + 96);
 
-        button("Done", width / 2 - 75, top + 132, 150, this::onClose);
+        button("Cosmetics", left, top + 124, 150, () -> minecraft.setScreen(new CosmeticsScreen(this)));
+        button("Done", right, top + 124, 150, this::onClose);
     }
 
     private void button(String label, int x, int y, int w, Runnable action) {

@@ -55,6 +55,7 @@ public class FalakClient implements ClientModInitializer {
                 client.options.keySprint.setDown(true);
             }
             if (client.player != null) nightVision(client.player);
+            Cosmetics.tick(client);
         });
     }
 

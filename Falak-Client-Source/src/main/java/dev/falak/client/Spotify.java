@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import net.minecraft.client.Minecraft;
 
 /** Talks to the Spotify desktop app on this computer. No login or password needed. */
 public final class Spotify {
@@ -25,7 +26,9 @@ public final class Spotify {
 
     public static void start() {
         WORKER.scheduleWithFixedDelay(() -> {
-            refresh();
+            Minecraft mc = Minecraft.getInstance();
+            boolean inWorld = mc.player != null && Config.on("spotify_hud");
+            if (inWorld || mc.screen instanceof SpotifyScreen || mc.screen instanceof MenuScreen) refresh();
         }, 1, 5, TimeUnit.SECONDS);
     }
 
