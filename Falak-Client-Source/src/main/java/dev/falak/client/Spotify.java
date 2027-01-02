@@ -61,10 +61,15 @@ public final class Spotify {
     }
 
     public static void open() {
+        open("spotify:");
+    }
+
+    /** Opens a spotify: address in the desktop app. */
+    public static void open(String uri) {
         WORKER.execute(() -> {
-            if (OS.contains("win")) run("rundll32", "url.dll,FileProtocolHandler", "spotify:");
-            else if (OS.contains("mac")) run("open", "spotify:");
-            else run("xdg-open", "spotify:");
+            if (OS.contains("win")) run("rundll32", "url.dll,FileProtocolHandler", uri);
+            else if (OS.contains("mac")) run("open", uri);
+            else run("xdg-open", uri);
         });
     }
 
