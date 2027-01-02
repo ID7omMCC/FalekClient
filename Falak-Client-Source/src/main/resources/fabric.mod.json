@@ -5,7 +5,8 @@
   "name": "Falak Client",
   "description": "Right Shift menu, Spotify controls, FPS booster and the Falak Night texture pack.",
   "environment": "client",
-  "entrypoints": { "client": ["dev.falak.client.FalakClient"] },
+  "entrypoints": { "client": ["dev.falak.client.FalakClient"],
+    "preLaunch": ["dev.falak.client.ShaderInstaller"] },
   "icon": "icon.png",
   "mixins": ["falak.mixins.json"],
   "depends": {

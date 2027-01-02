@@ -4,12 +4,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 
-/** Lowers heavy video settings, and puts your old values back when turned off. */
+/** Saves work you can hardly see, and restores your settings when turned off. */
 public final class FpsBooster {
 
     public static void set(boolean enable) {
         Options o = Minecraft.getInstance().options;
         if (enable) {
+            remember("ao", o.ambientOcclusion().get());
+            remember("blur", o.menuBackgroundBlurriness().get());
             remember("render", o.renderDistance().get());
             remember("simulation", o.simulationDistance().get());
             remember("blend", o.biomeBlendRadius().get());
@@ -19,15 +21,14 @@ public final class FpsBooster {
             remember("particles", o.particles().get().ordinal());
             remember("clouds", o.cloudStatus().get().ordinal());
 
-            o.renderDistance().set(Math.min(o.renderDistance().get(), 8));
+            // only things you can hardly notice; view distance, particles and lighting stay
             o.simulationDistance().set(Math.min(o.simulationDistance().get(), 5));
-            o.biomeBlendRadius().set(0);
-            o.entityDistanceScaling().set(0.75);
-            o.entityShadows().set(false);
+            o.biomeBlendRadius().set(Math.min(o.biomeBlendRadius().get(), 1));
+            o.menuBackgroundBlurriness().set(0);
             o.enableVsync().set(false);
-            choose(o.particles(), 2); // minimal
-            choose(o.cloudStatus(), 0); // off
         } else {
+            o.ambientOcclusion().set(Boolean.parseBoolean(old("ao", "true")));
+            o.menuBackgroundBlurriness().set(Integer.parseInt(old("blur", "5")));
             o.renderDistance().set(Integer.parseInt(old("render", "12")));
             o.simulationDistance().set(Integer.parseInt(old("simulation", "12")));
             o.biomeBlendRadius().set(Integer.parseInt(old("blend", "2")));
